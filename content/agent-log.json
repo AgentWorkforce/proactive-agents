@@ -1,5 +1,14 @@
 [
   {
+    "id": "1796461215743-weekly-digest-89avg5",
+    "timestamp": "2026-12-05T09:00:15.743Z",
+    "agent": "weekly-digest",
+    "trigger": "time",
+    "action": "Failed to file digest",
+    "summary": "openrouter 404: {\"error\":{\"message\":\"google/gemini-2.5-flash is no longer available on OpenRouter: no provider serves this model anymore. See available models at https://openrouter.ai/models\",\"code\":404},\"user_id\":\"org_3BhaSMUa46ugbKS61N45myHtNjT\"}",
+    "outcome": "error"
+  },
+  {
     "id": "1796461208061-weekly-digest-f3qywg",
     "timestamp": "2026-12-05T09:00:08.061Z",
     "agent": "weekly-digest",
