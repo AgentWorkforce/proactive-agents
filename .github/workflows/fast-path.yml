@@ -1,14 +1,12 @@
-# Fast path: build the site for any ref on Blacksmith runners, outside the
-# shared GitHub-hosted queue, and optionally deploy it. Anyone with write
-# access (people or agents) may start it; nothing runs until Khaliq approves
-# the fast-path environment.
-# The build job runs the same build as deploy.yml. The deploy job runs only
-# when `deploy` is true and the resolved commit is main's current tip (so it
-# can never replace a newer release), in deploy.yml's concurrency group; it
-# then repeats
-# deploy.yml's steps (secret sync, Cloudflare Pages deploy to the main branch,
-# relaycron schedules). It moves no tag or channel beyond what a push to main
-# already does.
+# Fast path: build the site for any ref on GitHub-hosted runners, and
+# optionally deploy it. Anyone with write access (people or agents) may start
+# it; nothing runs until Khaliq approves the fast-path environment. The build
+# job runs the same build as deploy.yml. The deploy job runs only when
+# `deploy` is true and the resolved commit is main's current tip (so it can
+# never replace a newer release), in deploy.yml's concurrency group; it then
+# repeats deploy.yml's steps (secret sync, Cloudflare Pages deploy to the main
+# branch, relaycron schedules). It moves no tag or channel beyond what a push
+# to main already does.
 name: fast-path
 run-name: fast-path ${{ inputs.ref }} (${{ inputs.reason }})
 on:
@@ -35,7 +33,7 @@ concurrency:
 jobs:
   build:
     environment: fast-path
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
       sha: ${{ steps.sha.outputs.sha }}
@@ -69,7 +67,7 @@ jobs:
   deploy:
     needs: build
     if: inputs.deploy
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
