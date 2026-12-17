@@ -113,8 +113,12 @@ jobs:
           WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.json
           BRANCH: pr-${{ github.event.pull_request.number }}
           SHA: ${{ needs.build.outputs.sha }}
+        # --env-file points Wrangler at an empty file so it never loads a
+        # .env or .env.local the PR may have committed (which could redirect
+        # the API base URL or add a proxy and leak the token).
         run: |
-          "$WRANGLER" pages deploy ./out --project-name=proactive-agents --branch="$BRANCH" --commit-hash="$SHA"
+          : > "$RUNNER_TEMP/empty.env"
+          "$WRANGLER" pages deploy ./out --env-file "$RUNNER_TEMP/empty.env" --project-name=proactive-agents --branch="$BRANCH" --commit-hash="$SHA"
           node -e '
             const fs = require("fs");
             const lines = fs.readFileSync(process.env.WRANGLER_OUTPUT_FILE_PATH, "utf8").trim().split("\n");
