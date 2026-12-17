@@ -28,6 +28,11 @@ Static export to Cloudflare Pages on push to `main` via the
 [deploy workflow](.github/workflows/deploy.yml). Production at
 [proactiveagents.dev](https://proactiveagents.dev).
 
+Every pull request from a branch in this repo also gets a preview: the
+[preview workflow](.github/workflows/preview.yml) builds it, uploads it to
+Cloudflare Pages on the branch `pr-<number>`, and comments the link on the PR, with a direct link to each post the PR adds or changes. Production is
+untouched until the PR merges.
+
 ## The agents
 
 | Name              | Trigger | Status       | What it does                                          |

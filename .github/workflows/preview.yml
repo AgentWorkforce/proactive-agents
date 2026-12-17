@@ -1,0 +1,90 @@
+# PR previews: build every pull request and upload it to Cloudflare Pages as a
+# preview deployment on the branch `pr-<number>`, then post the link on the PR.
+# Preview branches never touch production (main), and preview deployments have
+# none of production's Pages secrets, so the agent endpoints there can't send
+# newsletters or file issues. PRs from forks are skipped, because they can't
+# read the Cloudflare secrets.
+name: PR preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  deployments: write
+  pull-requests: write
+
+concurrency:
+  group: pr-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static site
+        run: npm run build
+
+      - name: Upload preview to Cloudflare Pages
+        id: deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          command: pages deploy ./out --project-name=proactive-agents --branch=pr-${{ github.event.pull_request.number }} --commit-hash=${{ github.event.pull_request.head.sha }}
+
+      - name: Post the preview link on the PR
+        uses: actions/github-script@v7
+        env:
+          ALIAS_URL: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+          DEPLOY_URL: ${{ steps.deploy.outputs.deployment-url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        with:
+          script: |
+            const marker = "<!-- pr-preview -->";
+            const alias = process.env.ALIAS_URL || process.env.DEPLOY_URL;
+            const lines = [
+              marker,
+              `**Preview:** ${alias}`,
+              "",
+              `This commit only: ${process.env.DEPLOY_URL}`,
+              "",
+              `Built from \`${process.env.HEAD_SHA.slice(0, 7)}\`. The link updates on every push to this PR. Production is unchanged until merge.`,
+            ];
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              ...context.repo,
+              pull_number: context.issue.number,
+              per_page: 100,
+            });
+            const posts = files
+              .filter((f) => f.status !== "removed" && /^content\/posts\/.+\.mdx$/.test(f.filename))
+              .map((f) => f.filename.replace(/^content\/posts\//, "").replace(/\.mdx$/, ""));
+            if (posts.length) {
+              lines.splice(2, 0, "", "Posts in this PR:", ...posts.map((s) => `- ${alias}/posts/${s}`));
+            }
+            const body = lines.join("\n");
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              ...context.repo,
+              issue_number: context.issue.number,
+              per_page: 100,
+            });
+            const existing = comments.find((c) => c.user.type === "Bot" && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ ...context.repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });
+            }
