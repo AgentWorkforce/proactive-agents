@@ -46,7 +46,7 @@ maps onto each handler.
 Next.js (App Router, static export) · Tailwind v4 · GSAP for scroll
 choreography · MDX for essays · Cloudflare Pages + Pages Functions ·
 relaycron for schedules · GitHub App for repo writes · OpenRouter
-(`google/gemini-2.5-flash`) for clustering · Brave Search API for web
+(`google/gemini-3.5-flash-lite`, falling back to `google/gemini-3.8-flash`) for clustering · Brave Search API for web
 discovery.
 
 ## License

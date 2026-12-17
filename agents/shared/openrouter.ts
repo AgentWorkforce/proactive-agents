@@ -7,7 +7,15 @@
  * and structured-output tasks; swap one constant if it ever needs upgrading.
  */
 
-export const DEFAULT_MODEL = "google/gemini-2.5-flash";
+export const DEFAULT_MODEL = "google/gemini-3.5-flash-lite";
+
+/**
+ * Tried in order if DEFAULT_MODEL errors or is retired. OpenRouter retired
+ * google/gemini-2.5-flash in December 2026 and every digest run failed with
+ * a 404 until the constant changed; a fallback keeps the next retirement
+ * from taking the digest down.
+ */
+export const FALLBACK_MODELS = ["google/gemini-3.8-flash"];
 
 export type ChatMessage =
   | { role: "system"; content: string }
@@ -37,6 +45,8 @@ export async function complete(opts: CompletionOptions): Promise<string> {
     },
     body: JSON.stringify({
       model: opts.model ?? DEFAULT_MODEL,
+      // OpenRouter model routing: try the fallbacks if the primary fails.
+      ...(opts.model ? {} : { models: [DEFAULT_MODEL, ...FALLBACK_MODELS] }),
       messages: opts.messages,
       temperature: opts.temperature ?? 0.2,
       ...(opts.jsonMode ? { response_format: { type: "json_object" } } : {}),
