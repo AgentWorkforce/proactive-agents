@@ -31,7 +31,8 @@ Static export to Cloudflare Pages on push to `main` via the
 Every pull request from a branch in this repo also gets a preview: the
 [preview workflow](.github/workflows/preview.yml) builds it, uploads it to
 Cloudflare Pages on the branch `pr-<number>`, and comments the link on the PR, with a direct link to each post the PR adds or changes. Production is
-untouched until the PR merges.
+untouched until the PR merges. The PR's code builds in a job with no
+secrets; only the upload step holds the Cloudflare token.
 
 ## The agents
 
