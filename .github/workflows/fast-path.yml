@@ -67,6 +67,9 @@ jobs:
   deploy:
     needs: build
     if: inputs.deploy
+    # Same environment as deploy.yml, which holds the production Cloudflare
+    # secrets and only allows the main branch.
+    environment: pages-production
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
