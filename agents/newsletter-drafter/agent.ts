@@ -61,7 +61,7 @@ export default agent({
     const [essays, market, news] = await Promise.all([
       fetchWeeklyEssays(octokit, since),
       fetchWeeklyMarket(octokit, since),
-      fetchLatestDigest(octokit),
+      fetchLatestDigest(octokit, since),
     ]);
 
     if (essays.length === 0 && market.length === 0 && news.length === 0) {
@@ -222,6 +222,7 @@ async function fetchWeeklyMarket(
 
 async function fetchLatestDigest(
   octokit: Awaited<ReturnType<typeof octokitFor>>,
+  since: string,
 ): Promise<NewsCluster[]> {
   try {
     const issues = await octokit.rest.issues.listForRepo({
@@ -235,6 +236,16 @@ async function fetchLatestDigest(
     });
 
     if (issues.data.length === 0) return [];
+
+    // Only use a digest filed this week. When weekly-digest fails, the newest
+    // open digest is last week's, and reusing it repeats old news (this
+    // happened on Dec 6 and Dec 13, 2026).
+    if (issues.data[0].created_at < since) {
+      console.warn("[newsletter-drafter] latest digest is older than a week; leaving news out", {
+        createdAt: issues.data[0].created_at,
+      });
+      return [];
+    }
 
     const body = issues.data[0].body ?? "";
     return parseDigestBody(body);
@@ -405,6 +416,9 @@ async function createReviewIssue(
     `- **Essays:** ${essays.length} (${essays.map((e) => e.title).join(", ") || "none"})`,
     `- **Market:** ${market.length} (${market.map((m) => m.title).join(", ") || "none"})`,
     `- **News clusters:** ${news.length} (${news.map((n) => n.topic).join(", ") || "none"})`,
+    ...(news.length === 0
+      ? ["", "> No weekly digest was filed this week, so the draft has no news section. Check the weekly-digest entries on /agent."]
+      : []),
     "",
     "## Review checklist",
     "",
