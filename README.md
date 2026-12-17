@@ -33,7 +33,8 @@ Every pull request from a branch in this repo also gets a preview: the
 Cloudflare Pages on the branch `pr-<number>`, and comments the link on the PR, with a direct link to each post the PR adds or changes. Production is
 untouched until the PR merges. The PR's code builds in a job with no
 secrets; only the upload step holds the Cloudflare token, and it runs a pinned
-Wrangler installed from npm, never one from the PR's dependencies.
+Wrangler installed from npm, never one from the PR's dependencies. The upload
+waits for a reviewer's approval in the `pr-preview` environment.
 
 ## The agents
 

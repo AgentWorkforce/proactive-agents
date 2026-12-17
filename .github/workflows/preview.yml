@@ -9,6 +9,11 @@
 # `build` job, which has no secrets. The `deploy` job holds the Cloudflare
 # token and runs no project code: it installs dependencies with scripts off
 # (Pages Functions are bundled from them) and uploads the already-built site.
+#
+# The `deploy` job runs in the `pr-preview` environment, so it waits until a
+# required reviewer approves it in GitHub. Keep the Cloudflare secrets as
+# environment secrets (pr-preview, pages-production, fast-path) rather than
+# repository secrets, or a PR could edit this file and read them unapproved.
 name: PR preview
 
 on:
@@ -60,6 +65,9 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    environment:
+      name: pr-preview
+      url: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
     permissions:
       contents: read
       deployments: write
