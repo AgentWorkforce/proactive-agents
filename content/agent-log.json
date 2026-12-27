@@ -1,5 +1,24 @@
 [
   {
+    "id": "1798365603151-newsletter-drafter-b31rqw",
+    "timestamp": "2026-12-27T10:00:03.151Z",
+    "agent": "newsletter-drafter",
+    "trigger": "time",
+    "action": "Drafted weekly newsletter",
+    "summary": "0 essay(s), 0 market update(s), 2 news cluster(s). Draft created in Buttondown, review issue filed.",
+    "outcome": "success",
+    "links": [
+      {
+        "label": "Review issue",
+        "url": "https://github.com/AgentWorkforce/proactive-agents/issues/198"
+      },
+      {
+        "label": "Buttondown draft",
+        "url": "https://buttondown.com/khaliq/emails/em_0fs47442378wyv59b8t5ygjxby"
+      }
+    ]
+  },
+  {
     "id": "1798275607076-weekly-digest-ztrmur",
     "timestamp": "2026-12-26T09:00:07.076Z",
     "agent": "weekly-digest",
