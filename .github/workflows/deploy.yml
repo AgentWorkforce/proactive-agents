@@ -17,6 +17,9 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Holds the production Cloudflare secrets once they move out of repository
+    # secrets; limit this environment to the main branch in repo settings.
+    environment: pages-production
     steps:
       - uses: actions/checkout@v4
 
