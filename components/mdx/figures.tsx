@@ -5643,3 +5643,181 @@ export function SqueezeGapFigure() {
     </svg>
   );
 }
+
+/** Roundup timeline — December 2026 launches clustered. */
+export function RoundupTimelineFigure() {
+  const events = [
+    { day: 2, label: "Dots → $20", color: C.sage },
+    { day: 7, label: "Muse EU", color: C.lavender },
+    { day: 10, label: "Duet GA", color: C.peach },
+    { day: 14, label: "Gemini agent", color: C.sky },
+    { day: 16, label: "Muse glasses", color: C.lavender },
+  ];
+  return (
+    <svg viewBox="0 0 320 320" className="w-full" role="img" aria-labelledby="roundup-tl-title">
+      <title id="roundup-tl-title">December 2026 timeline: five proactive agent launches in two weeks</title>
+      <defs>
+        <radialGradient id="rtlgrad" cx="50%" cy="40%" r="60%">
+          <stop offset="0%" stopColor={C.sky} stopOpacity="0.5" />
+          <stop offset="100%" stopColor={C.paper} stopOpacity="0.2" />
+        </radialGradient>
+      </defs>
+      <rect x="10" y="30" width="300" height="260" rx="12" fill="url(#rtlgrad)" />
+      <text x="160" y="55" textAnchor="middle" fontFamily="var(--font-display)" fontSize="13" fill={C.ink}>December 2026</text>
+      <text x="160" y="70" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="8" fill={C.faint}>two weeks, five launches</text>
+      {/* Timeline line */}
+      <line x1="60" y1="100" x2="60" y2="265" stroke={C.ink} strokeWidth="1.5" />
+      {events.map((e, i) => {
+        const y = 110 + i * 35;
+        return (
+          <g key={i}>
+            <circle cx="60" cy={y} r="6" fill={e.color} stroke={C.ink} strokeWidth="1.2" />
+            <text x="52" y={y + 4} textAnchor="end" fontFamily="var(--font-mono)" fontSize="9" fill={C.ink}>Dec {e.day}</text>
+            <line x1="68" y1={y} x2="90" y2={y} stroke={C.faint} strokeWidth="0.8" />
+            <rect x="92" y={y - 12} width="140" height="24" rx="5" fill={C.paper} stroke={e.color} strokeWidth="1.2" />
+            <text x="162" y={y + 4} textAnchor="middle" fontFamily="var(--font-display)" fontSize="10" fill={C.ink}>{e.label}</text>
+          </g>
+        );
+      })}
+      {/* Bracket showing compression */}
+      <path d="M270 108 C280 108 280 273 270 273" stroke={C.terracotta} strokeWidth="1.2" fill="none" />
+      <text x="286" y="195" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="7" fill={C.terracotta} transform="rotate(90, 286, 195)">14 days</text>
+    </svg>
+  );
+}
+
+/** Roundup scorecard — updated primitives grid with proactive outreach. */
+export function RoundupScorecardFigure() {
+  const cols = [
+    { x: 128, label: "CLK", fill: C.butter },
+    { x: 162, label: "LSN", fill: C.sage },
+    { x: 196, label: "INB", fill: C.lavender },
+    { x: 230, label: "PRO", fill: C.sky },
+    { x: 264, label: "X-APP", fill: C.peach },
+  ];
+  const rows = [
+    { y: 100, name: "Dots", scores: [true, true, true, true, true] },
+    { y: 122, name: "Duet", scores: [true, true, true, true, true] },
+    { y: 144, name: "Muse", scores: [true, true, true, true, true] },
+    { y: 166, name: "Gemini", scores: [true, true, true, true, true] },
+    { y: 188, name: "Grok Bot", scores: [true, true, true, true, true] },
+    { y: 210, name: "Saner", scores: [true, true, true, true, false] },
+    { y: 232, name: "Lindy", scores: [true, true, true, true, true] },
+    { y: 254, name: "Siri AI", scores: [false, true, true, true, true] },
+  ];
+  return (
+    <svg viewBox="0 0 320 320" className="w-full" role="img" aria-labelledby="roundup-sc-title">
+      <title id="roundup-sc-title">December 2026 scorecard: all products now have the listener</title>
+      <defs>
+        <radialGradient id="rscgrad" cx="50%" cy="40%" r="60%">
+          <stop offset="0%" stopColor={C.sky} stopOpacity="0.4" />
+          <stop offset="100%" stopColor={C.paper} stopOpacity="0.2" />
+        </radialGradient>
+      </defs>
+      <rect x="10" y="45" width="300" height="240" rx="12" fill="url(#rscgrad)" />
+      <text x="160" y="30" textAnchor="middle" fontFamily="var(--font-display)" fontSize="12" fill={C.ink}>December 2026 scorecard</text>
+      {cols.map((c) => (
+        <g key={c.label}>
+          <circle cx={c.x} cy="68" r="9" fill={c.fill} stroke={C.ink} strokeWidth="0.8" />
+          <text x={c.x} y="72" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="5.5" fill={C.ink}>{c.label}</text>
+        </g>
+      ))}
+      {rows.map((r) => (
+        <g key={r.name}>
+          <text x="68" y={r.y + 4} textAnchor="end" fontFamily="var(--font-display)" fontSize="9.5" fill={C.ink}>{r.name}</text>
+          {r.scores.map((s, i) => (
+            <g key={i}>
+              {s ? (
+                <circle cx={cols[i].x} cy={r.y} r="5.5" fill={cols[i].fill} stroke={C.ink} strokeWidth="0.8" />
+              ) : (
+                <circle cx={cols[i].x} cy={r.y} r="5.5" fill="none" stroke={C.faint} strokeWidth="0.8" strokeDasharray="2 2" />
+              )}
+            </g>
+          ))}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/** Roundup pricing — price floor dropping visualization. */
+export function RoundupPricingFigure() {
+  const tiers = [
+    { x: 50, price: "$120", label: "Grok Bot", y: 80, color: C.rose },
+    { x: 110, price: "$100", label: "Dots (Sep)", y: 100, color: C.peach },
+    { x: 170, price: "$20", label: "Dots (Dec)", y: 190, color: C.sage },
+    { x: 230, price: "$20", label: "Duet", y: 190, color: C.lavender },
+    { x: 268, price: "Free", label: "Gemini", y: 260, color: C.sky },
+  ];
+  return (
+    <svg viewBox="0 0 320 320" className="w-full" role="img" aria-labelledby="roundup-pr-title">
+      <title id="roundup-pr-title">Proactive agent pricing collapsed from $120 to free in four months</title>
+      <defs>
+        <radialGradient id="rpgrad" cx="50%" cy="40%" r="60%">
+          <stop offset="0%" stopColor={C.sage} stopOpacity="0.4" />
+          <stop offset="100%" stopColor={C.paper} stopOpacity="0.2" />
+        </radialGradient>
+      </defs>
+      <rect x="10" y="30" width="300" height="265" rx="12" fill="url(#rpgrad)" />
+      <text x="160" y="55" textAnchor="middle" fontFamily="var(--font-display)" fontSize="12" fill={C.ink}>price collapse</text>
+      <text x="160" y="68" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="8" fill={C.faint}>Aug → Dec 2026</text>
+      {/* Y-axis */}
+      <line x1="30" y1="78" x2="30" y2="270" stroke={C.faint} strokeWidth="0.8" />
+      <text x="22" y="85" textAnchor="end" fontFamily="var(--font-mono)" fontSize="7" fill={C.faint}>$120</text>
+      <text x="22" y="195" textAnchor="end" fontFamily="var(--font-mono)" fontSize="7" fill={C.faint}>$20</text>
+      <text x="22" y="265" textAnchor="end" fontFamily="var(--font-mono)" fontSize="7" fill={C.faint}>$0</text>
+      {/* Bars */}
+      {tiers.map((t, i) => (
+        <g key={i}>
+          <rect x={t.x - 16} y={t.y} width="32" height={270 - t.y} rx="4" fill={t.color} fillOpacity="0.6" stroke={C.ink} strokeWidth="0.8" />
+          <text x={t.x} y={t.y - 8} textAnchor="middle" fontFamily="var(--font-mono)" fontSize="9" fontWeight="600" fill={C.ink}>{t.price}</text>
+          <text x={t.x} y={283} textAnchor="middle" fontFamily="var(--font-display)" fontSize="7.5" fill={C.ink}>{t.label}</text>
+        </g>
+      ))}
+      {/* Trend arrow */}
+      <path d="M50 85 Q160 120 268 255" stroke={C.terracotta} strokeWidth="1.5" fill="none" strokeDasharray="4 3" />
+      <path d="M264 250 L268 258 L272 250" stroke={C.terracotta} strokeWidth="1.3" fill="none" />
+    </svg>
+  );
+}
+
+/** Roundup trust — different boundaries, same architecture. */
+export function RoundupTrustFigure() {
+  const products = [
+    { name: "Duet", x: 55, boundary: "no credentials", color: C.lavender },
+    { name: "Dots", x: 125, boundary: "custom rules", color: C.sage },
+    { name: "Muse", x: 195, boundary: "sentinel agent", color: C.peach },
+    { name: "Autopilot", x: 265, boundary: "entra identity", color: C.sky },
+  ];
+  return (
+    <svg viewBox="0 0 320 320" className="w-full" role="img" aria-labelledby="roundup-tr-title">
+      <title id="roundup-tr-title">Same agent architecture, four different trust models</title>
+      <defs>
+        <radialGradient id="rtrgrad" cx="50%" cy="40%" r="60%">
+          <stop offset="0%" stopColor={C.lavender} stopOpacity="0.4" />
+          <stop offset="100%" stopColor={C.paper} stopOpacity="0.2" />
+        </radialGradient>
+      </defs>
+      <rect x="10" y="30" width="300" height="260" rx="12" fill="url(#rtrgrad)" />
+      <text x="160" y="55" textAnchor="middle" fontFamily="var(--font-display)" fontSize="12" fill={C.ink}>trust boundaries</text>
+      <text x="160" y="68" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="8" fill={C.faint}>same stack, different rules</text>
+      {/* Shared architecture bar at bottom */}
+      <rect x="30" y="240" width="260" height="30" rx="6" fill={C.paper} stroke={C.ink} strokeWidth="1.2" />
+      <text x="160" y="259" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="8.5" fill={C.ink}>cloud VM + browser + background execution</text>
+      {/* Product columns with trust boundaries */}
+      {products.map((p, i) => (
+        <g key={i}>
+          {/* Agent circle */}
+          <circle cx={p.x} cy="115" r="20" fill={p.color} fillOpacity="0.3" stroke={C.ink} strokeWidth="1.2" />
+          <text x={p.x} y="119" textAnchor="middle" fontFamily="var(--font-display)" fontSize="9" fontWeight="600" fill={C.ink}>{p.name}</text>
+          {/* Trust boundary — dashed ring */}
+          <circle cx={p.x} cy="115" r="30" fill="none" stroke={p.color} strokeWidth="1.5" strokeDasharray="4 3" />
+          {/* Boundary label */}
+          <text x={p.x} y="165" textAnchor="middle" fontFamily="var(--font-mono)" fontSize="6.5" fill={C.inkSoft}>{p.boundary}</text>
+          {/* Connection to shared arch */}
+          <line x1={p.x} y1="148" x2={p.x} y2="238" stroke={C.faint} strokeWidth="0.8" strokeDasharray="2 3" />
+        </g>
+      ))}
+    </svg>
+  );
+}

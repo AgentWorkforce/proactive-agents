@@ -141,7 +141,45 @@ const SLUGS: Record<string, React.ComponentType> = {
   "loopy-agent-orchestration": LoopyOrchArt,
   "charlie-labs-daemons": CharlieDaemonArt,
   "the-personal-agent-squeeze": SqueezeCardArt,
+  "proactive-agents-roundup-2026-12": RoundupCardArt,
 };
+
+function RoundupCardArt() {
+  return (
+    <svg
+      viewBox="0 0 500 300"
+      className="pointer-events-none absolute inset-0 h-full w-full"
+      aria-hidden
+    >
+      <g
+        opacity="0.14"
+        stroke={C.ink}
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <g transform="translate(250, 110)">
+          {/* Five converging agent circles */}
+          {[-60, -30, 0, 30, 60].map((x, i) => (
+            <g key={i}>
+              <circle cx={x} cy={-20} r="12" strokeWidth="1.6" />
+              <circle cx={x} cy={-20} r="2" fill={C.ink} stroke="none" />
+              {/* Downward lines to shared platform */}
+              <line x1={x} y1={-8} x2={x * 0.4} y2={18} strokeWidth="1" strokeDasharray="2 3" />
+            </g>
+          ))}
+          {/* Shared platform bar */}
+          <rect x="-55" y="20" width="110" height="22" rx="4" strokeWidth="1.8" />
+          <text x="0" y="34" textAnchor="middle" fontFamily="inherit" fontSize="7" fill={C.ink} strokeWidth="0">VM + browser</text>
+          {/* Price arrow dropping down */}
+          <line x1="0" y1="44" x2="0" y2="62" strokeWidth="1.4" />
+          <path d="M-4 58 L0 64 L4 58" strokeWidth="1.3" fill="none" />
+          <text x="0" y="74" textAnchor="middle" fontFamily="inherit" fontSize="8" fill={C.ink} strokeWidth="0">FREE</text>
+        </g>
+      </g>
+    </svg>
+  );
+}
 
 function TaskletAgentArt() {
   return (

@@ -1,0 +1,172 @@
+# PR previews: build every pull request and upload it to Cloudflare Pages as a
+# preview deployment on the branch `pr-<number>`, then post the link on the PR.
+# Preview branches never touch production (main), and preview deployments have
+# none of production's Pages secrets, so the agent endpoints there can't send
+# newsletters or file issues. PRs from forks are skipped, because they can't
+# read the Cloudflare secrets.
+#
+# The PR's own code (npm install scripts and the site build) runs only in the
+# `build` job, which has no secrets. The `deploy` job holds the Cloudflare
+# token and runs no project code: it installs dependencies with scripts off
+# (Pages Functions are bundled from them) and uploads the already-built site.
+#
+# The `deploy` job runs in the `pr-preview` environment, so it waits until a
+# required reviewer approves it in GitHub. Keep the Cloudflare secrets as
+# environment secrets (pr-preview, and pages-production, which deploy.yml and
+# fast-path.yml's deploy job use) rather than repository secrets, or a PR could
+# edit this file and read them unapproved.
+name: PR preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+    steps:
+      # Builds GitHub's merge of the PR into its base, so the preview shows
+      # what would ship if the PR merged now.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - id: sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static site
+        run: npm run build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: out
+          retention-days: 3
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pr-preview
+      url: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+    permissions:
+      contents: read
+      deployments: write
+      pull-requests: write
+    env:
+      npm_config_ignore_scripts: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies for Pages Functions (scripts off)
+        run: npm ci --ignore-scripts
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: out
+
+      # Wrangler comes from the npm registry into a global prefix, never from
+      # the PR's node_modules, so no executable the PR controls ever sees the
+      # Cloudflare token. (wrangler-action probes `npx wrangler` in the checkout
+      # first, which could run a PR-supplied bin.)
+      - name: Install Wrangler outside the checkout
+        env:
+          npm_config_ignore_scripts: "false"
+        run: |
+          npm install --global --prefix "$RUNNER_TEMP/wrangler" wrangler@4.175.0
+          echo "WRANGLER=$RUNNER_TEMP/wrangler/bin/wrangler" >> "$GITHUB_ENV"
+
+      - name: Upload preview to Cloudflare Pages
+        id: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.json
+          BRANCH: pr-${{ github.event.pull_request.number }}
+          SHA: ${{ needs.build.outputs.sha }}
+        # --env-file points Wrangler at an empty file so it never loads a
+        # .env or .env.local the PR may have committed (which could redirect
+        # the API base URL or add a proxy and leak the token).
+        run: |
+          : > "$RUNNER_TEMP/empty.env"
+          "$WRANGLER" pages deploy ./out --env-file "$RUNNER_TEMP/empty.env" --project-name=proactive-agents --branch="$BRANCH" --commit-hash="$SHA"
+          node -e '
+            const fs = require("fs");
+            const lines = fs.readFileSync(process.env.WRANGLER_OUTPUT_FILE_PATH, "utf8").trim().split("\n");
+            const d = lines.map((l) => JSON.parse(l)).reverse().find((e) => e.type === "pages-deploy-detailed");
+            if (!d || !d.url) throw new Error("No Pages deployment details in Wrangler output");
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `deployment-url=${d.url}\npages-deployment-alias-url=${d.alias || ""}\n`);
+          '
+
+      - name: Post the preview link on the PR
+        uses: actions/github-script@v7
+        env:
+          ALIAS_URL: ${{ steps.deploy.outputs.pages-deployment-alias-url }}
+          DEPLOY_URL: ${{ steps.deploy.outputs.deployment-url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        with:
+          script: |
+            const marker = "<!-- pr-preview -->";
+            const alias = process.env.ALIAS_URL || process.env.DEPLOY_URL;
+            const lines = [
+              marker,
+              `**Preview:** ${alias}`,
+              "",
+              `This build only: ${process.env.DEPLOY_URL}`,
+              "",
+              `Built from \`${process.env.HEAD_SHA.slice(0, 7)}\` merged into the current base. The link updates on every push to this PR. Production is unchanged until merge.`,
+            ];
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              ...context.repo,
+              pull_number: context.issue.number,
+              per_page: 100,
+            });
+            const posts = files
+              .filter((f) => f.status !== "removed" && /^content\/posts\/.+\.mdx$/.test(f.filename))
+              .map((f) => f.filename.replace(/^content\/posts\//, "").replace(/\.mdx$/, ""));
+            if (posts.length) {
+              lines.splice(2, 0, "", "Posts in this PR:", ...posts.map((s) => `- ${alias}/posts/${encodeURIComponent(s)}`));
+            }
+            const body = lines.join("\n");
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              ...context.repo,
+              issue_number: context.issue.number,
+              per_page: 100,
+            });
+            const existing = comments.find(
+              (c) => c.user.login === "github-actions[bot]" && c.body.includes(marker),
+            );
+            if (existing) {
+              await github.rest.issues.updateComment({ ...context.repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });
+            }
