@@ -1,5 +1,20 @@
 [
   {
+    "id": "1798880407880-weekly-digest-3u0rx8",
+    "timestamp": "2027-01-02T09:00:07.880Z",
+    "agent": "weekly-digest",
+    "trigger": "time",
+    "action": "Filed weekly digest",
+    "summary": "Found 11 new mention(s) across 4 sources, deduped, clustered into 3 topic(s).",
+    "outcome": "success",
+    "links": [
+      {
+        "label": "Issue #199",
+        "url": "https://github.com/AgentWorkforce/proactive-agents/issues/199"
+      }
+    ]
+  },
+  {
     "id": "1798365603151-newsletter-drafter-b31rqw",
     "timestamp": "2026-12-27T10:00:03.151Z",
     "agent": "newsletter-drafter",
